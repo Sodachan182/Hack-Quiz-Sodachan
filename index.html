@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HACK QUIZ TOOL VIP</title>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', monospace; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h2 { color: #58a6ff; margin-bottom: 20px; }
+        .box { background: #161b22; padding: 20px; border-radius: 10px; border: 1px solid #30363d; width: 100%; max-width: 600px; text-align: center; }
+        input { width: 80%; padding: 12px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; outline: none; margin-bottom: 15px; }
+        input:focus { border-color: #58a6ff; }
+        button { padding: 12px 25px; background: #238636; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #2ea043; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        
+        #status { margin-top: 15px; font-size: 14px; min-height: 20px; }
+        .loading { color: #f0ad4e; }
+        .success { color: #2ea043; }
+        .error { color: #f85149; }
+
+        table { width: 100%; max-width: 800px; border-collapse: collapse; margin-top: 30px; display: none; }
+        th, td { border: 1px solid #30363d; padding: 12px; text-align: left; }
+        th { background: #21262d; color: #58a6ff; }
+        tr:nth-child(even) { background: #161b22; }
+        .ans { color: #7ee787; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>🕵️ TOOL SOI ĐÁP ÁN TỰ ĐỘNG</h2>
+    
+    <div class="box">
+        <input type="text" id="urlInput" placeholder="Dán Link Game vào đây (Ví dụ: https://quiz.com/join/...)">
+        <br>
+        <button onclick="scanData()" id="btnScan">🚀 QUÉT NGAY</button>
+        <div id="status"></div>
+    </div>
+
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th width="50">#</th>
+                <th>Câu hỏi</th>
+                <th>Đáp án đúng</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        async function scanData() {
+            const url = document.getElementById('urlInput').value.trim();
+            const btn = document.getElementById('btnScan');
+            const status = document.getElementById('status');
+            const table = document.getElementById('resultTable');
+            const tbody = document.querySelector('#resultTable tbody');
+
+            if (!url) return alert("Vui lòng dán Link game!");
+
+            // Reset trạng thái
+            btn.disabled = true;
+            btn.innerText = "⏳ Đang xử lý...";
+            status.className = "loading";
+            status.innerText = "Robot đang truy cập game... Vui lòng đợi 10-20 giây...";
+            tbody.innerHTML = "";
+            table.style.display = "none";
+
+            try {
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    status.className = "success";
+                    status.innerText = `✅ Thành công! Tìm thấy ${result.data.length} câu hỏi.`;
+                    
+                    result.data.forEach(row => {
+                        const tr = `<tr>
+                            <td style="text-align:center">${row.index}</td>
+                            <td>${row.question}</td>
+                            <td class="ans">${row.answer}</td>
+                        </tr>`;
+                        tbody.innerHTML += tr;
+                    });
+                    table.style.display = "table";
+                } else {
+                    status.className = "error";
+                    status.innerText = "❌ Lỗi: " + result.error;
+                }
+            } catch (err) {
+                status.className = "error";
+                status.innerText = "❌ Lỗi kết nối Server!";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "🚀 QUÉT NGAY";
+            }
+        }
+    </script>
+
+</body>
+</html>
